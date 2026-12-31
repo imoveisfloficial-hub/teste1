@@ -2,16 +2,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <h1>Imóveis</h1>
-<ul id="lista">Carregando...</ul>
+<form id="login">
+  <input id="usuario" placeholder="Usuário" required>
+  <input id="senha" type="password" placeholder="Senha" required>
+  <button>Entrar</button>
+</form>
+<p id="aviso"></p>
+<ul id="lista"></ul>
 <script>
-  fetch('https://script.google.com/macros/s/AKfycbwRTa51yVxt9pIDYfr1hhpwzTGLMtXOUAGJAEwZxGnzmbqwASV__N_Ew41FlTDykGC3_w/exec')
-    .then(r => r.json())
-    .then(dados => {
-      lista.textContent = '';
-      dados.forEach(i => {
+  const URL_API = 'COLE_A_URL_AQUI';
+
+  login.onsubmit = async e => {
+    e.preventDefault();
+    aviso.textContent = 'Carregando...';
+    try {
+      const r = await fetch(URL_API, {
+        method: 'POST',
+        body: JSON.stringify({ usuario: usuario.value, senha: senha.value })
+      });
+      const resposta = await r.json();
+      if (resposta.erro) { aviso.textContent = resposta.erro; return; }
+
+      aviso.textContent = '';
+      login.hidden = true;
+      resposta.dados.forEach(i => {
         const li = document.createElement('li');
         li.textContent = `${i.titulo} - ${i.bairro} - ${i.preco}`;
         lista.appendChild(li);
       });
-    });
+    } catch {
+      aviso.textContent = 'Não foi possível conectar.';
+    }
+  };
 </script>
